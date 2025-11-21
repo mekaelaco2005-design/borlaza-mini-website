@@ -1,0 +1,2 @@
+* 3b8e771 (HEAD -> main, feature-style) Enhanced footer and background design (feature-style)
+* 89de01b Added responsive Practical_4.html

@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>McDonald's Multi-Section Website with Cart & Options</title>
+<meta name="description" content="McDonald's site with interactive product pages, options, and cart." />
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: #f5f0e6; /* light beige */
+    color: black;
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+  }
+
+  header {
+    background-color: #ffc72c; /* McDonald's yellow */
+    padding: 1rem 2rem;
+    position: relative;
+  }
+
+  nav {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  nav > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  nav > div:first-child img {
+    height: 40px;
+    width: auto;
+  }
+
+  nav h1 {
+    color: #d92323; /* McDonald's red */
+    font-size: 1.8rem;
+    font-weight: bold;
+    cursor: default;
+  }
+
+  nav ul.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  nav ul.nav-links li a {
+    color: black;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  nav ul.nav-links li a.active,
+  nav ul.nav-links li a:hover {
+    text-decoration: underline;
+    font-weight: 700;
+  }
+
+  #cart-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    width: 36px;
+    height: 36px;
+  }
+
+  #cart-button img {
+    width: 100%;
+    height: 100%;
+  }
+
+  #cart-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background-color: #d92323;
+    color: white;
+    font-weight: 700;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    padding: 2px 6px;
+    min-width: 18px;
+    text-align: center;
+  }
+
+  #cart-menu {
+    display: none;
+    position: absolute;
+    top: 56px;
+    right: 2rem;
+    background-color: white;
+    border: 2px solid #d92323;
+    border-radius: 8px;
+    width: 320px;
+    max-height: 400px;
+    overflow-y: auto;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    z-index: 1000;
+  }
+
+  #cart-menu.active {
+    display: block;
+  }
+
+  #cart-menu h3 {
+    background-color: #d92323;
+    color: white;
+    margin: 0;
+    padding: 0.5rem 1rem;
+    border-radius: 6px 6px 0 0;
+    font-size: 1.2rem;
+  }
+
+  #cart-items {
+    list-style: none;
+    padding: 0.5rem 1rem;
+  }
+
+  #cart-items li {
+    border-bottom: 1px solid #ccc;
+    padding: 0.4rem 0;
+  }
+
+  #cart-items li:last-child {
+    border-bottom: none;
+  }
+
+  main {
+    max-width: 960px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    min-height: 400px;
+  }
+
+  .page-title {
+    color: #d92323;
+    margin-bottom: 1rem;
+  }
+
+  button {
+    background-color: #d92323;
+    color: white;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    cursor: pointer;
+    font-size: 1rem;
+    border-radius: 4px;
+    transition: background-color 0.3s ease;
+    margin-top: 1rem;
+  }
+
+  button:hover {
+    background-color: #b81b1b;
+  }
+
+  .image-area {
+    margin-top: 1.5rem;
+    text-align: center;
+  }
+
+  .image-area img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+  }
+
+  .product-card {
+    border: 2px solid #d92323;
+    border-radius: 8px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .product-card:hover,
+  .product-card:focus {
+    background-color: #ffc72c;
+    transform: scale(1.05);
+    outline: none;
+  }
+
+  .product-card img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+    margin-bottom: 0.8rem;
+  }
+
+  .product-name {
+    color: #d92323;
+    font-weight: 700;
+    text-align: center;
+    font-size: 1.1rem;
+  }
+
+  #product-detail {
+    text-align: center;
+  }
+
+  #product-detail img {
+    max-width: 300px;
+    border-radius: 8px;
+    margin-top: 1rem;
+  }
+
+  #product-detail h2 {
+    color: #d92323;
+  }
+
+  #back-to-products {
+    margin-top: 1.5rem;
+    background-color: #ffc72c;
+    color: #d92323;
+    border: 2px solid #d92323;
+  }
+
+  #back-to-products:hover {
+    background-color: #e0b822;
+  }
+
+  .options-section {
+    margin-top: 1.5rem;
+    text-align: left;
+    max-width: 350px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .options-section label {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  .options-section select {
+    width: 100%;
+    padding: 0.4rem;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    margin-bottom: 1rem;
+  }
+
+  .drink-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .drink-option img {
+    width: 30px;
+    height: 30px;
+    border-radius: 4px;
+  }
+
+  form label {
+    font-weight: 600;
+  }
+
+  form input, form textarea {
+    width: 100%;
+    padding: 0.5rem;
+    margin-top: 0.3rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+
+  form input:focus, form textarea:focus {
+    border-color: #d92323;
+    outline: none;
+  }
+
+  #form-message {
+    color: red;
+    margin-top: 1rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 600px) {
+    nav {
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    nav ul.nav-links {
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    main {
+      margin: 1rem;
+    }
+
+    #cart-menu {
+      right: 1rem;
+      width: 90vw;
+      max-height: 300px;
+    }
+
+    .options-section {
+      max-width: 100%;
+    }
+  }
+
+  section.page-section {
+    display: none;
+  }
+
+  section.page-section.active {
+    display: block;
+  }
+
+  footer {
+    background-color: #ffc72c; /* McDonald's yellow */
+    color: #d92323; /* McDonald's red */
+    text-align: center;
+    padding: 1.5rem 1rem;
+    margin-top: 3rem;
+    position: relative;
+    font-weight: 600;
+    font-size: 1rem;
+    border-top: 4px solid #d92323;
+  }
+
+  footer::before,
+  footer::after {
+    content: "🍟🍔🍟";
+    position: absolute;
+    top: 8px;
+    font-size: 1.4rem;
+    color: #d92323;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  footer::before {
+    left: 12px;
+  }
+
+  footer::after {
+    right: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div>
+      <img src="https://tse2.mm.bing.net/th/id/OIP.oXt4_1HIiaezAlVKLtnzEgHaGV?pid=Api&P=0&h=180" alt="McDonald's Logo" />
+      <h1>McDonald's</h1>
+    </div>
+    <ul class="nav-links" role="tablist">
+      <li><a href="#" class="active" data-section="home" role="tab" aria-selected="true">Home</a></li>
+      <li><a href="#" data-section="about" role="tab" aria-selected="false">About / Products</a></li>
+      <li><a href="#" data-section="contact" role="tab" aria-selected="false">Contact</a></li>
+    </ul>
+    <button id="cart-button" aria-label="Shopping cart">
+      <img src="https://static.vecteezy.com/system/resources/previews/027/381/351/original/shopping-cart-icon-shopping-trolley-icon-shopping-cart-logo-container-for-goods-and-products-economics-symbol-design-elements-basket-symbol-silhouette-retail-design-elements-vector.jpg" alt="Cart Icon" />
+      <span id="cart-count" aria-live="polite">0</span>
+    </button>
+    <div id="cart-menu" aria-label="Shopping cart menu" role="region" aria-hidden="true">
+      <h3>Your Cart</h3>
+      <ul id="cart-items">
+        <li>Your cart is empty.</li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section id="home" class="page-section active" role="tabpanel">
+    <h2 class="page-title">Welcome to McDonald's</h2>
+    <p>Experience the taste of the world's favorite fast-food chain.</p>
+    <button id="order-now-btn">Order Now</button>
+    <div class="image-area" aria-label="Delicious burger image">
+      <img src="https://d3bjzufjcawald.cloudfront.net/public/web/2022-08-05/62ec98d7509aa/CORPSITE-1920x611px-banner.jpg" alt="Delicious McDonald's burger banner" />
+    </div>
+    <section class="dynamic-greeting" aria-live="polite" style="margin-top:1rem;">
+      <p id="greeting"></p>
+    </section>
+  </section>
+
+  <section id="about" class="page-section" role="tabpanel" tabindex="0">
+    <h2 class="page-title">Our Products and Services</h2>
+    <p>Click a product to view details and add to cart!</p>
+
+    <div class="product-grid" role="list" aria-label="Product list">
+      <div class="product-card" role="listitem" tabindex="0" aria-label="Double Cheeseburger with Lettuce and Tomatoes Meal" data-name="Double Cheeseburger with Lettuce and Tomatoes Meal" data-img="https://mcdonaldsmenu.ph/wp-content/uploads/2024/04/Double-Cheeseburger-w-Lettuce-Tomatoes-Meal.webp">
+        <img src="https://mcdonaldsmenu.ph/wp-content/uploads/2024/04/Double-Cheeseburger-w-Lettuce-Tomatoes-Meal.webp" alt="Double Cheeseburger with Lettuce and Tomatoes Meal" />
+        <div class="product-name">Double Cheeseburger with Lettuce and Tomatoes Meal</div>
+      </div>
+
+      <div class="product-card" role="listitem" tabindex="0" aria-label="Quarter Pounder Meal" data-name="Quarter Pounder Meal" data-img="https://tse3.mm.bing.net/th/id/OIP.D3mvRAsQbi86yKiOFTU2vAHaE8?pid=Api&P=0&h=180">
+        <img src="https://tse3.mm.bing.net/th/id/OIP.D3mvRAsQbi86yKiOFTU2vAHaE8?pid=Api&P=0&h=180" alt="Quarter Pounder Meal" />
+        <div class="product-name">Quarter Pounder Meal</div>
+      </div>
+
+      <div class="product-card" role="listitem" tabindex="0" aria-label="1pc Chicken Meal" data-name="1pc Chicken Meal" data-img="http://3.bp.blogspot.com/-T1kFE3_KBuA/VV2hkii2rfI/AAAAAAAAduM/IC0aRRRL67c/s1600/1pc%2BChicken%2BMcDo%2B%252B%2BDrink%2B%2526%2BFries.jpg">
+        <img src="http://3.bp.blogspot.com/-T1kFE3_KBuA/VV2hkii2rfI/AAAAAAAAduM/IC0aRRRL67c/s1600/1pc%2BChicken%2BMcDo%2B%252B%2BDrink%2B%2526%2BFries.jpg" alt="1pc Chicken Meal" />
+        <div class="product-name">1pc Chicken Meal</div>
+      </div>
+
+      <div class="product-card" role="listitem" tabindex="0" aria-label="4pc Nuggets Happy Meal" data-name="4pc Nuggets Happy Meal" data-img="https://tse1.mm.bing.net/th/id/OIP.tS60A1z7Wu5EU6rbTgZsCAHaEm?pid=Api&P=0&h=180">
+        <img src="https://tse1.mm.bing.net/th/id/OIP.tS60A1z7Wu5EU6rbTgZsCAHaEm?pid=Api&P=0&h=180" alt="4pc Nuggets Happy Meal" />
+        <div class="product-name">4pc Nuggets Happy Meal</div>
+      </div>
+
+      <div class="product-card" role="listitem" tabindex="0" aria-label="Big Mac Meal" data-name="Big Mac Meal" data-img="https://tse1.mm.bing.net/th/id/OIP.yEaXkNUmOvqBq5KWSeloRgHaHa?pid=Api&P=0&h=180">
+        <img src="https://tse1.mm.bing.net/th/id/OIP.yEaXkNUmOvqBq5KWSeloRgHaHa?pid=Api&P=0&h=180" alt="Big Mac Meal" />
+        <div class="product-name">Big Mac Meal</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="product-detail" class="page-section" role="tabpanel" tabindex="0" aria-label="Product detail page">
+    <button id="back-to-products" aria-label="Back to products">← Back to Products</button>
+    <h2></h2>
+    <div class="image-area">
+      <img src="" alt="" />
+    </div>
+
+    <div class="options-section" aria-label="Fries size selection">
+      <label for="fries-size">Choose fries size:</label>
+      <select id="fries-size" name="fries-size">
+        <option value="Small">Small</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="Large">Large</option>
+      </select>
+    </div>
+
+    <div class="options-section" aria-label="Drink selection">
+      <label for="drink-select">Choose your drink:</label>
+      <select id="drink-select" name="drink-select">
+        <option value="Coke" data-img="https://tse4.mm.bing.net/th/id/OIP.dzGYtvwfxXDDDz9hMVsHVQHaHa?pid=Api&P=0&h=180" selected>Coke</option>
+        <option value="Coke Zero" data-img="https://tse1.mm.bing.net/th/id/OIP.o4Q8x5z7Wu5EU6rbTgZsCAHaEm?pid=Api&P=0&h=180">Coke Zero</option>
+        <option value="Sprite" data-img="https://fastfoodnutrition.org/item-photos/full/581_s.jpg">Sprite</option>
+        <option value="Coke Float" data-img="https://tse2.mm.bing.net/th/id/OIP.U33PoRHsZgcoyDQroyvlJwHaHa?pid=Api&P=0&h=180">Coke Float</option>
+      </select>
+      <div id="drink-preview" class="drink-option" aria-live="polite" style="margin-top: 0.5rem;">
+        <img src="https://tse4.mm.bing.net/th/id/OIP.dzGYtvwfxXDDDz9hMVsHVQHaHa?pid=Api&P=0&h=180" alt="Coke" />
+        <span>Coke</span>
+      </div>
+    </div>
+
+    <button id="add-to-cart-btn" aria-label="Add to cart">Add to Cart</button>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="page-section" role="tabpanel" tabindex="0">
+    <h2 class="page-title">Contact Us</h2>
+    <form id="contact-form" novalidate aria-label="Contact form">
+      <label for="name">Name *</label><br />
+      <input type="text" id="name" name="name" required aria-required="true" /><br /><br />
+
+      <label for="email">Email *</label><br />
+      <input type="email" id="email" name="email" required aria-required="true" /><br /><br />
+
+      <label for="message">Message *</label><br />
+      <textarea id="message" name="message" rows="5" required aria-required="true"></textarea><br /><br />
+
+      <button type="submit">Send Message</button>
+      <p id="form-message" role="alert" aria-live="assertive"></p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  © 2025 McDonald's Corporation. All rights reserved.
+</footer>
+
+<script>
+  function updateGreeting() {
+    const greetingEl = document.getElementById('greeting');
+    const now = new Date();
+    const hour = now.getHours();
+    let greeting = 'Welcome!';
+    if(hour < 12) greeting = 'Good morning!';
+    else if(hour < 18) greeting = 'Good afternoon!';
+    else greeting = 'Good evening!';
+    greetingEl.textContent = greeting;
+  }
+  updateGreeting();
+
+  const navLinks = document.querySelectorAll('nav ul.nav-links a');
+  const sections = document.querySelectorAll('section.page-section');
+  const productCards = document.querySelectorAll('.product-card');
+  const productDetailSection = document.getElementById('product-detail');
+  const backToProductsBtn = document.getElementById('back-to-products');
+  const productDetailTitle = productDetailSection.querySelector('h2');
+  const productDetailImg = productDetailSection.querySelector('.image-area img');
+  const addToCartBtn = document.getElementById('add-to-cart-btn');
+  const friesSizeSelect = document.getElementById('fries-size');
+  const drinkSelect = document.getElementById('drink-select');
+  const drinkPreview = document.getElementById('drink-preview');
+
+  const cartButton = document.getElementById('cart-button');
+  const cartCount = document.getElementById('cart-count');
+  const cartMenu = document.getElementById('cart-menu');
+  const cartItemsList = document.getElementById('cart-items');
+
+  let currentProduct = null;
+  let cart = [];
+
+  navLinks.forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      // Hide cart menu if open
+      cartMenu.classList.remove('active');
+      cartMenu.setAttribute('aria-hidden', 'true');
+
+      navLinks.forEach(l => {
+        l.classList.remove('active');
+        l.setAttribute('aria-selected', 'false');
+      });
+      sections.forEach(s => s.classList.remove('active'));
+
+      link.classList.add('active');
+      link.setAttribute('aria-selected', 'true');
+      const target = link.getAttribute('data-section');
+      if(target === 'about') {
+        showSection('about');
+      } else if(target === 'home') {
+        showSection('home');
+      } else if(target === 'contact') {
+        showSection('contact');
+      }
+    });
+  });
+
+  function showSection(sectionId) {
+    sections.forEach(s => s.classList.remove('active'));
+    document.getElementById(sectionId).classList.add('active');
+  }
+
+  productCards.forEach(card => {
+    card.addEventListener('click', () => {
+      const name = card.getAttribute('data-name');
+      const img = card.getAttribute('data-img');
+      openProductDetail(name, img);
+    });
+    card.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        const name = card.getAttribute('data-name');
+        const img = card.getAttribute('data-img');
+        openProductDetail(name, img);
+      }
+    });
+  });
+
+  function openProductDetail(name, img) {
+    currentProduct = { name, img };
+    sections.forEach(s => s.classList.remove('active'));
+    productDetailTitle.textContent = name;
+    productDetailImg.src = img;
+    productDetailImg.alt = name;
+    friesSizeSelect.value = "Medium";
+    drinkSelect.value = "Coke";
+    updateDrinkPreview();
+    productDetailSection.classList.add('active');
+    productDetailSection.focus();
+  }
+
+  backToProductsBtn.addEventListener('click', () => {
+    currentProduct = null;
+    showSection('about');
+  });
+
+  function updateDrinkPreview() {
+    const selectedOption = drinkSelect.options[drinkSelect.selectedIndex];
+    const drinkName = selectedOption.value;
+    const drinkImg = selectedOption.getAttribute('data-img');
+    drinkPreview.querySelector('img').src = drinkImg;
+    drinkPreview.querySelector('img').alt = drinkName;
+    drinkPreview.querySelector('span').textContent = drinkName;
+  }
+
+  drinkSelect.addEventListener('change', updateDrinkPreview);
+
+  addToCartBtn.addEventListener('click', () => {
+    if (currentProduct) {
+      const friesSize = friesSizeSelect.value;
+      const drink = drinkSelect.value;
+      const drinkImg = drinkSelect.options[drinkSelect.selectedIndex].getAttribute('data-img');
+
+      const cartItem = {
+        name: currentProduct.name,
+        img: currentProduct.img,
+        friesSize,
+        drink,
+        drinkImg
+      };
+
+      cart.push(cartItem);
+      updateCartCount();
+      alert(`Added "${cartItem.name}" with ${cartItem.friesSize} fries and ${cartItem.drink} to cart.`);
+    }
+  });
+
+  function updateCartCount() {
+    cartCount.textContent = cart.length;
+  }
+
+  function renderCart() {
+    if (cart.length === 0) {
+      cartItemsList.innerHTML = '<li>Your cart is empty.</li>';
+      return;
+    }
+    cartItemsList.innerHTML = ''; // clear
+
+    cart.forEach((item, index) => {
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <strong>${item.name}</strong><br/>
+        Fries: ${item.friesSize}<br/>
+        Drink: <span class="drink-option"><img src="${item.drinkImg}" alt="${item.drink}" /> ${item.drink}</span>
+      `;
+      cartItemsList.appendChild(li);
+    });
+  }
+
+  cartButton.addEventListener('click', () => {
+    const isActive = cartMenu.classList.contains('active');
+    if (isActive) {
+      cartMenu.classList.remove('active');
+      cartMenu.setAttribute('aria-hidden', 'true');
+    } else {
+      renderCart();
+      cartMenu.classList.add('active');
+      cartMenu.setAttribute('aria-hidden', 'false');
+    }
+  });
+
+  document.addEventListener('click', e => {
+    if (!cartMenu.contains(e.target) && e.target !== cartButton && !cartButton.contains(e.target)) {
+      cartMenu.classList.remove('active');
+      cartMenu.setAttribute('aria-hidden', 'true');
+    }
+  });
+
+  document.getElementById('order-now-btn').addEventListener('click', () => {
+    navLinks.forEach(l => {
+      if(l.getAttribute('data-section') === 'about') {
+        l.click();
+      }
+    });
+  });
+
+  const contactForm = document.getElementById('contact-form');
+  const formMessage = document.getElementById('form-message');
+
+  contactForm.addEventListener('submit', e => {
+    e.preventDefault();
+    formMessage.textContent = '';
+
+    const name = contactForm.name.value.trim();
+    const email = contactForm.email.value.trim();
+    const message = contactForm.message.value.trim();
+
+    if(!name || !email || !message) {
+      formMessage.textContent = 'Please fill in all required fields.';
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if(!emailRegex.test(email)) {
+      formMessage.textContent = 'Please enter a valid email address.';
+      return;
+    }
+
+    alert(`Thank you for contacting us, ${name}!`);
+    contactForm.reset();
+  });
+</script>
+
+</body>
+</html>
